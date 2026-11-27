@@ -1,0 +1,419 @@
+<title>Brainiac Gym Admissions Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: two A4 sheets on a desk. Deep abacus-frame green band, saffron beads as the one accent. Single light "paper" look by choice. */
+:root {
+  --desk: #E4E9E7;
+  --paper: #FFFFFF;
+  --ink: #16201E;
+  --muted: #56635F;
+  --line: #DDE4E1;
+  --frame: #183A34;
+  --frame-2: #24504A;
+  --bead: #E5861A;
+  --bead-soft: #FDF0DF;
+  --mint: #EEF4F2;
+  --good: #1E7652;
+  --good-soft: #E2F2EA;
+  --no: #A8452E;
+  --no-soft: #F8E7E2;
+  --on-frame: #FFFFFF;
+  --on-frame-muted: #B9D0CA;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12.6px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px;
+  -webkit-font-smoothing: antialiased;
+}
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto 28px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgba(22,32,30,.06), 0 12px 32px rgba(22,32,30,.10);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pad { padding: 0 13mm; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; color: var(--ink); }
+h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 13px; font-weight: 700; }
+p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow {
+  font-size: 9.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+
+/* ---------- Header band ---------- */
+.band {
+  background: var(--frame);
+  color: var(--on-frame);
+  padding: 7mm 13mm 4.5mm;
+  position: relative;
+}
+.band .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.band .eyebrow { color: var(--on-frame-muted); }
+.band h1 {
+  color: var(--on-frame);
+  font-size: 30px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em;
+  margin-top: 5mm; max-width: 22ch;
+}
+.band h1 em { font-style: normal; color: var(--bead); }
+.band .lede { color: #D6E5E1; font-size: 13px; max-width: 66ch; margin-top: 3mm; }
+.rod { display: block; width: 100%; height: 20px; margin-top: 3mm; }
+.slim-band {
+  background: var(--frame); color: var(--on-frame-muted);
+  padding: 3.5mm 13mm; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.slim-band .eyebrow { color: var(--on-frame-muted); }
+.slim-band strong { color: var(--on-frame); font-family: var(--font-display); font-size: 13px; letter-spacing: 0; text-transform: none; }
+
+/* ---------- Sections ---------- */
+.content { display: flex; flex-direction: column; gap: 5mm; padding-top: 5.5mm; padding-bottom: 3.5mm; flex: 1; }
+.sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 2.5mm; }
+.sec-head .tag {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--bead); white-space: nowrap;
+}
+
+.p2 .content { gap: 4.2mm; padding-top: 4.5mm; }
+
+/* Problem list */
+.problems { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2mm 7mm; }
+.problem { display: grid; grid-template-columns: 12px 1fr; gap: 8px; min-width: 0; }
+.problem::before {
+  content: ""; width: 10px; height: 8px; margin-top: 5px; border-radius: 50%;
+  background: var(--bead);
+}
+.problem b { font-weight: 600; }
+.problem.wide { grid-column: 1 / -1; }
+
+/* Today flow: beads on a rod */
+.flow { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding-top: 22px; }
+.flow::before {
+  content: ""; position: absolute; left: 4%; right: 4%; top: 9px; height: 2px; background: var(--frame-2); border-radius: 2px;
+}
+.step { position: relative; text-align: center; font-size: 11px; line-height: 1.35; color: var(--muted); min-width: 0; }
+.step::before {
+  content: ""; position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+  width: 22px; height: 16px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--frame-2);
+}
+.step.pain::before { background: var(--bead); border-color: var(--bead); }
+.step b { display: block; color: var(--ink); font-weight: 600; font-size: 11.5px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 2mm; font-size: 10.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 10px; border-radius: 50%; display: inline-block; }
+.note {
+  margin-top: 2.5mm; padding: 2.5mm 4mm; background: var(--mint); border-radius: 6px; font-size: 11.5px; color: var(--ink);
+}
+
+/* Proposal */
+.propose { display: grid; grid-template-columns: 1.05fr 1fr; gap: 7mm; align-items: start; }
+.propose > * { min-width: 0; }
+.features { display: grid; gap: 1.8mm; margin: 0; padding: 0; list-style: none; }
+.features li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.features li::before {
+  content: ""; width: 14px; height: 14px; margin-top: 2px; border-radius: 50%;
+  background: var(--good-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.5 7.2l2.3 2.3 4.7-4.9' fill='none' stroke='%231E7652' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;
+}
+.features b { font-weight: 600; }
+.panel { border: 1px solid var(--line); border-radius: 8px; padding: 4mm; }
+.panel h3 { margin-bottom: 2.5mm; }
+.chat { display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
+.bubble { max-width: 88%; padding: 5px 9px; border-radius: 10px; line-height: 1.4; }
+.bubble.in { background: var(--mint); align-self: flex-start; border-bottom-left-radius: 3px; }
+.bubble.out { background: #DCF5E6; align-self: flex-end; border-bottom-right-radius: 3px; }
+.slots { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+.slot { border: 1px solid var(--good); color: var(--good); border-radius: 999px; padding: 1px 8px; font-size: 10.5px; font-weight: 600; background: var(--paper); }
+.slot.taken { border-color: var(--line); color: #9AA6A2; text-decoration: line-through; font-weight: 500; }
+.rollout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 3mm; }
+.rollout div { border-top: 3px solid var(--frame-2); padding-top: 2mm; font-size: 11px; color: var(--muted); min-width: 0; }
+.rollout b { display: block; color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Options table */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+th { text-align: left; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 0 8px 6px; border-bottom: 1.5px solid var(--ink); }
+td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child, th:first-child { padding-left: 0; }
+td:last-child, th:last-child { padding-right: 0; }
+.opt { font-weight: 600; }
+.chip { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.chip.no { background: var(--no-soft); color: var(--no); }
+.chip.yes { background: var(--good-soft); color: var(--good); }
+tr.pick td { background: var(--good-soft); }
+tr.pick td:first-child { box-shadow: inset 3px 0 0 var(--good); padding-left: 8px; }
+
+/* Cost */
+.bills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+.bill { background: var(--mint); border-radius: 8px; padding: 3mm 3.5mm; min-width: 0; }
+.bill .who { font-size: 9.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.bill h3 { margin: .6mm 0 1mm; }
+.bill p { font-size: 11px; color: var(--ink); }
+.bill .price { font-family: var(--font-display); font-weight: 700; font-size: 15px; margin-top: 1.2mm; }
+.cost-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 6mm; margin-top: 3mm; align-items: start; }
+.cost-grid > * { min-width: 0; }
+.example td.r, .example th.r { text-align: right; }
+.example td { padding: 3px 8px; white-space: nowrap; }
+.example td:first-child { white-space: normal; }
+.example tr.sub td { font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+.example tr.total td { font-weight: 800; font-family: var(--font-display); font-size: 14px; border-bottom: none; padding-top: 5px; }
+.free { color: var(--good); font-weight: 600; }
+.callout {
+  background: var(--frame); color: var(--on-frame); border-radius: 8px; padding: 4mm;
+}
+.callout .big { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: -0.02em; color: var(--on-frame); }
+.callout .big small { font-size: 13px; font-weight: 600; color: var(--on-frame-muted); letter-spacing: 0; }
+.callout p { color: #D6E5E1; font-size: 11px; margin-top: 2.5mm; }
+.callout ul { margin: 3mm 0 0; padding: 0; list-style: none; display: grid; gap: 1.6mm; font-size: 11px; color: #D6E5E1; }
+.callout li { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid rgba(255,255,255,.14); padding-top: 1.6mm; }
+.callout li b { color: var(--on-frame); font-weight: 600; white-space: nowrap; }
+.fine { font-size: 9.8px; color: var(--muted); margin-top: 2.5mm; }
+
+/* Benefits */
+.benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm 6mm; }
+.benefit { border-top: 1px solid var(--line); padding-top: 2mm; min-width: 0; }
+.benefit .k { font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--frame); line-height: 1.1; }
+.benefit .k span { color: var(--bead); }
+.benefit h3 { font-size: 12px; margin: 1mm 0 .8mm; }
+.benefit p { font-size: 10.8px; color: var(--muted); }
+
+/* Next steps footer */
+.next { background: var(--bead-soft); padding: 3.5mm 13mm 4mm; }
+.next h3 { font-size: 12px; margin-bottom: 2.5mm; }
+.next ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; counter-reset: s; }
+.next li { counter-increment: s; font-size: 10.8px; display: grid; grid-template-columns: 18px 1fr; gap: 6px; min-width: 0; }
+.next li::before {
+  content: counter(s); width: 18px; height: 18px; border-radius: 50%; background: var(--bead); color: #fff;
+  font-size: 10px; font-weight: 700; display: grid; place-items: center;
+}
+.next li b { display: block; font-weight: 600; }
+.foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 3mm 13mm 4mm; font-size: 9.5px; color: var(--muted); border-top: 1px solid var(--line); }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 860px) {
+  body { padding-block: 16px; font-size: 14px; }
+  .sheet { width: 100%; min-height: 0; margin-bottom: 16px; border-radius: 10px; }
+  .pad, .band, .slim-band, .next, .foot { padding-left: 20px; padding-right: 20px; }
+  .band { padding-top: 28px; padding-bottom: 22px; }
+  .band h1 { font-size: 28px; }
+  .problems, .propose, .cost-grid, .bills, .rollout { grid-template-columns: 1fr; }
+  .benefits { grid-template-columns: 1fr 1fr; }
+  .next ol { grid-template-columns: 1fr 1fr; }
+  .flow { grid-template-columns: 1fr; gap: 10px; padding-top: 0; padding-left: 34px; }
+  .flow::before { left: 10px; right: auto; top: 6px; bottom: 6px; width: 2px; height: auto; }
+  .step { text-align: left; }
+  .step::before { top: 1px; left: -24px; transform: translateX(-50%); }
+  .step b { display: inline; }
+  .step b::after { content: " · "; color: var(--muted); font-weight: 400; }
+}
+@media (max-width: 480px) {
+  .benefits, .next ol { grid-template-columns: 1fr; }
+}
+
+/* ---------- Print / PDF ---------- */
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: var(--paper); padding: 0; }
+  .sheet { margin: 0; box-shadow: none; width: 210mm; height: 297mm; min-height: 297mm; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+}
+</style>
+
+<!-- ================= PAGE 1 ================= -->
+<article class="sheet" aria-label="Page 1">
+  <header class="band">
+    <div class="meta">
+      <span class="eyebrow">Proposal for Brainiac Gym</span>
+      <span class="eyebrow num">November 2026 · Page 1 of 2</span>
+    </div>
+    <h1>Every enquiry answered. Every demo <em>booked.</em></h1>
+    <p class="lede">A plan to move admissions chat off one busy phone and onto an official WhatsApp assistant. It replies in seconds, books the demo teacher without clashes, and only ever uses words you have approved.</p>
+    <svg class="rod" viewBox="0 0 700 26" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="13" x2="700" y2="13" stroke="#3E6B64" stroke-width="2"/>
+      <g fill="#E5861A">
+        <ellipse cx="40" cy="13" rx="11" ry="9"/><ellipse cx="64" cy="13" rx="11" ry="9"/><ellipse cx="88" cy="13" rx="11" ry="9"/><ellipse cx="112" cy="13" rx="11" ry="9"/>
+      </g>
+      <g fill="#3E6B64">
+        <ellipse cx="560" cy="13" rx="11" ry="9"/><ellipse cx="584" cy="13" rx="11" ry="9"/><ellipse cx="608" cy="13" rx="11" ry="9"/><ellipse cx="632" cy="13" rx="11" ry="9"/><ellipse cx="656" cy="13" rx="11" ry="9"/>
+      </g>
+    </svg>
+  </header>
+
+  <div class="content pad">
+    <section>
+      <div class="sec-head"><span class="tag">The problem</span><h2>What we are solving</h2></div>
+      <div class="problems">
+        <div class="problem"><p><b>Everything is typed by hand.</b> The same questions and the same brochure, many times a day, from one phone.</p></div>
+        <div class="problem"><p><b>Parents wait, and some are missed.</b> Late-night enquiries get a reply hours later, or get lost in a busy chat list.</p></div>
+        <div class="problem"><p><b>One demo teacher, booked by chat.</b> Finding a time takes several messages, and two parents can end up offered the same slot.</p></div>
+        <div class="problem"><p><b>No clear picture.</b> 800+ contacts live inside the phone, with no way to see who enquired, booked or joined, or which ads work.</p></div>
+        <div class="problem wide"><p><b>The earlier AI tool went off-script.</b> It wrote its own replies, some not appropriate, so the team went back to doing everything manually.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="tag">Today</span><h2>How admissions work right now</h2></div>
+      <div class="flow">
+        <div class="step"><b>Ad or Google</b>Parent finds Brainiac Gym</div>
+        <div class="step"><b>WhatsApp</b>Parent says “Hi”</div>
+        <div class="step pain"><b>Details</b>Team asks questions by hand</div>
+        <div class="step pain"><b>Brochure</b>PDF and link sent manually</div>
+        <div class="step pain"><b>Demo offer</b>Time agreed by chat</div>
+        <div class="step"><b>30-min demo</b>One teacher, online</div>
+        <div class="step pain"><b>Admission</b>Follow-up when someone remembers</div>
+      </div>
+      <div class="legend"><span><i style="background:var(--bead)"></i>Done by hand today</span><span><i style="border:2px solid var(--frame-2)"></i>Works fine</span><span>Classes: 2 a week · ₹1,500 in India · ₹3,000 overseas</span></div>
+      <p class="note">The team portal already handles students, fees, kits, teachers and branches well. It starts only after a child joins. Nothing tracks a parent from first “Hi” to admission, which is the gap this proposal fills.</p>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="tag">Our proposal</span><h2>An admissions assistant on official WhatsApp</h2></div>
+      <div class="propose">
+        <ul class="features">
+          <li><p><b>Replies in seconds, day and night.</b> Greets the parent, collects details in a short in-chat form, sends the brochure and link.</p></li>
+          <li><p><b>Books demos with one tap.</b> Shows only the teacher’s free slots, in the parent’s time zone. No slot is ever given twice.</p></li>
+          <li><p><b>Reminds parents.</b> 1 day and 1 hour before the demo, so fewer slots are wasted.</p></li>
+          <li><p><b>Speaks only your words.</b> Every message is approved by you. Anything it can’t match goes to your team.</p></li>
+          <li><p><b>You stay in charge.</b> Reply from your phone in any chat and the assistant steps back.</p></li>
+          <li><p><b>Nothing is lost.</b> Every enquiry is saved in one place, with its source and outcome.</p></li>
+        </ul>
+        <div>
+          <div class="panel">
+            <h3>What a parent sees</h3>
+            <div class="chat">
+              <div class="bubble in">Hi, I saw your abacus ad</div>
+              <div class="bubble out">Welcome to Brainiac Gym! Here is our brochure. Would you like a free 30-minute demo for your child?</div>
+              <div class="bubble in">Yes please</div>
+              <div class="bubble out">Pick a time that suits you:
+                <div class="slots"><span class="slot taken">Sat 10:00</span><span class="slot">Sat 11:00</span><span class="slot">Sun 4:30</span></div>
+              </div>
+              <div class="bubble out">Booked for Sat 11:00 ✓ We’ll remind you a day before.</div>
+            </div>
+          </div>
+          <div class="rollout">
+            <div><b>Week 1</b>Greeting, details form, brochure</div>
+            <div><b>Week 2</b>Demo booking and reminders</div>
+            <div><b>Week 3</b>Approved answers to common questions</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</article>
+
+<!-- ================= PAGE 2 ================= -->
+<article class="sheet p2" aria-label="Page 2">
+  <header class="slim-band">
+    <strong>Brainiac Gym · Admissions Assistant</strong>
+    <span class="eyebrow num">Page 2 of 2</span>
+  </header>
+
+  <div class="content pad">
+    <section>
+      <div class="sec-head"><span class="tag">Options</span><h2>What we considered, and why we chose this</h2></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:24%">Option</th><th style="width:18%">Monthly cost</th><th>What it means for you</th><th style="width:13%">Verdict</th></tr></thead>
+          <tbody>
+            <tr><td class="opt">Keep doing it by hand</td><td class="num">₹0</td><td>Slow replies, missed enquiries, no reports.</td><td><span class="chip no">Not chosen</span></td></tr>
+            <tr><td class="opt">AI that writes its own replies</td><td class="num">Varies</td><td>Already tried. It went off-script with parents.</td><td><span class="chip no">Not chosen</span></td></tr>
+            <tr><td class="opt">Ready-made tool <span style="font-weight:400;color:var(--muted)">(AiSensy, WATI…)</span></td><td class="num">₹1,500–3,500 + messages</td><td>Fixed subscription forever, no clash-free demo booking, data in their system.</td><td><span class="chip no">Not chosen</span></td></tr>
+            <tr><td class="opt">“Unofficial” WhatsApp tools</td><td class="num">₹300–800</td><td>Against WhatsApp rules. The number can be banned overnight.</td><td><span class="chip no">Not chosen</span></td></tr>
+            <tr class="pick"><td class="opt">Official WhatsApp + our own setup</td><td class="num">About ₹2,500</td><td>Lowest running cost, built for one demo teacher, approved messages only, your data.</td><td><span class="chip yes">Recommended</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="tag">Running cost</span><h2>What it costs each month, in plain terms</h2></div>
+      <div class="bills">
+        <div class="bill">
+          <span class="who">Paid to Meta (WhatsApp)</span>
+          <h3>Messages</h3>
+          <p>Most chats are free. Reminders cost about 12 paise each, promotional messages about 86 paise.</p>
+          <div class="price num">₹300–1,200</div>
+        </div>
+        <div class="bill">
+          <span class="who">Paid to Supabase</span>
+          <h3>Storage and backups</h3>
+          <p>Where every enquiry and booking is kept, backed up daily.</p>
+          <div class="price num">₹2,100 <span style="font-size:11px;font-weight:500;color:var(--muted)">(₹0 while testing)</span></div>
+        </div>
+        <div class="bill">
+          <span class="who">Paid to an AI provider</span>
+          <h3>Answer matching</h3>
+          <p>Picks the right answer from your approved list. Never writes its own.</p>
+          <div class="price num">₹10–50</div>
+        </div>
+      </div>
+
+      <div class="cost-grid">
+        <div class="tbl-wrap">
+          <table class="example num">
+            <thead><tr><th>Example: 300 enquiries, 100 demos</th><th class="r">Messages</th><th class="r">Cost</th></tr></thead>
+            <tbody>
+              <tr><td>180 parents from ads</td><td class="r">2,700</td><td class="r free">Free</td></tr>
+              <tr><td>120 parents from Google or website</td><td class="r">1,800</td><td class="r">₹92</td></tr>
+              <tr><td>Reminders for 100 demos</td><td class="r">200</td><td class="r">₹23</td></tr>
+              <tr><td>Follow-up to 200 who didn’t book</td><td class="r">200</td><td class="r">₹172</td></tr>
+              <tr class="sub"><td>WhatsApp, incl. 18% GST</td><td class="r">4,900</td><td class="r">₹340</td></tr>
+              <tr><td>Storage with daily backups</td><td class="r"></td><td class="r">₹2,100</td></tr>
+              <tr><td>AI answer matching</td><td class="r"></td><td class="r">₹50</td></tr>
+              <tr class="total"><td>Total for the month</td><td class="r"></td><td class="r">≈ ₹2,490</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="callout">
+          <div class="big num">≈ ₹2,500 <small>/ month</small></div>
+          <p>Roughly the monthly fee of two students. Most of it is backups, not messages.</p>
+          <ul class="num">
+            <li><span>While we build and test</span><b>₹0</b></li>
+            <li><span>Message all 800 old contacts once</span><b>+ ₹815</b></li>
+            <li><span>A ready-made tool, for comparison</span><b>₹1,500–3,500 extra</b></li>
+          </ul>
+        </aside>
+      </div>
+      <p class="fine">Meta’s India rates as of November 2026; Meta may change them. Assumes 60% of enquiries come from ads; the first 1,000 replies a month are free. Setup and support charges are shared separately.</p>
+    </section>
+
+    <section>
+      <div class="sec-head"><span class="tag">Benefits</span><h2>What changes for Brainiac Gym</h2><span class="fine" style="margin:0 0 0 auto">Estimates, to be updated with your real numbers</span></div>
+      <div class="benefits">
+        <div class="benefit"><div class="k num">35–40 <span>hrs</span></div><h3>Time back every month</h3><p>Based on ~10 enquiries a day at 10 minutes each.</p></div>
+        <div class="benefit"><div class="k">Seconds</div><h3>Reply time, even at 11 pm</h3><p>Parents hear back while still interested.</p></div>
+        <div class="benefit"><div class="k num">0</div><h3>Double bookings</h3><p>The demo teacher’s calendar fills itself.</p></div>
+        <div class="benefit"><div class="k">More <span>demos</span></div><h3>Fewer no-shows</h3><p>Follow-ups and reminders for every parent.</p></div>
+        <div class="benefit"><div class="k">One view</div><h3>Of the whole journey</h3><p>Enquiry to admission, and which ads bring students.</p></div>
+        <div class="benefit"><div class="k num">₹9,000<span>+</span></div><h3>Extra fees each month</h3><p>If 6 more children join a month. It keeps adding up.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="next">
+    <h3>Next steps</h3>
+    <ol>
+      <li><span><b>Share the material</b>Brochure, FAQs, demo hours.</span></li>
+      <li><span><b>Verify with Meta</b>GST or Udyam certificate.</span></li>
+      <li><span><b>Build and test</b>On a free test number, ~2 weeks.</span></li>
+      <li><span><b>Go live</b>Step by step over 3 weeks.</span></li>
+    </ol>
+  </footer>
+</article>
